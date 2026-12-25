@@ -12,15 +12,19 @@
 <meta property="og:image" content="https://varadkatkalambekar.github.io/tiny-someone/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fde4e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23e8344e' d='M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap">
+<!-- loaded without holding up the page, so a slow font server never leaves it blank -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap"></noscript>
 <link rel="preload" as="image" href="sprites.webp">
 <style>
 :root{color-scheme:light;--ink:#2b1523;--plum:#3a1b30;--pink:#f7a8bb;--blush:#ffeef0;--hoodie:#f58d2a;--heart:#e8344e;--paper:#fffaf5;
   --px:4px;--notch:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;position:relative;background:var(--blush);color:var(--ink);font:500 17px/1.55 Nunito,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
 ol,ul{list-style:none}
@@ -33,28 +37,31 @@ a{color:inherit}
 .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border:0;background:var(--ink);color:#fff;font:800 17px/1.2 Nunito,sans-serif;text-decoration:none;cursor:pointer;clip-path:var(--notch)}
-.btn:hover{background:var(--heart)}
+[hidden]{display:none!important}
+.btn:active{background:var(--heart)}
+@media(hover:hover){.btn:hover{background:var(--heart)}.dock a:hover{text-decoration:underline;text-underline-offset:3px}}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:-8px}
-.btn.off,.btn.off:hover{background:#fff;color:var(--ink);cursor:default}
-#notes,#price{scroll-margin-top:min(180px,24vh)}
+#notes,#price{scroll-margin-top:min(180px,45vh)}
 
 /* sprites: one 13 x 7 sheet, position set by script */
 .sp{display:block;width:var(--s,128px);height:var(--s,128px);background:url(sprites.webp) 0 0/1300% 700% no-repeat;image-rendering:pixelated}
 
-/* her */
-#pet{position:absolute;left:0;top:0;z-index:20;--s:128px;padding:0;border:0;background-color:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;clip-path:inset(12% 10% 0)}
+/* her: the stage covers the page and clips her, so a throw can never make the page longer */
+#stage{position:absolute;inset:0;z-index:20;overflow:hidden;overflow:clip;pointer-events:none}
+#pet{position:absolute;left:0;top:0;pointer-events:auto;-webkit-touch-callout:none;--s:128px;padding:0;border:0;background-color:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;clip-path:inset(12% 10% 0)}
 #pet.held{cursor:grabbing}
-#say{position:absolute;left:0;top:0;z-index:21;max-width:min(270px,100vw - 24px);width:max-content;padding:10px 16px;background:var(--paper);color:var(--ink);border:2px solid var(--hoodie);border-radius:18px;font-weight:700;font-size:16px;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s;overflow-wrap:anywhere}
+#pet:focus-visible{clip-path:none;outline-offset:-3px}
+#say{position:absolute;left:0;top:0;z-index:1;max-width:min(270px,100vw - 24px);width:max-content;padding:10px 16px;background:var(--paper);color:var(--ink);border:2px solid var(--hoodie);border-radius:18px;font-weight:700;font-size:16px;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s;overflow-wrap:anywhere}
 #say.on{opacity:1}
 #say::after{content:"";position:absolute;left:var(--tail,50%);bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--paper);border:solid var(--hoodie);border-width:0 2px 2px 0;transform:rotate(45deg)}
 
 /* first screen: a desktop */
-.desk{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:max(100svh,640px);background:var(--pink);overflow:clip}
+.desk{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:max(100vh,640px);min-height:max(100svh,640px);background:var(--pink);overflow:clip}
 #sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:0 max(20px,calc(50vw - 590px));background:#fff6f3d9}
 .bar b{display:flex;align-items:center;gap:10px;font:600 21px/1 "Pixelify Sans",Nunito,sans-serif}
 .bar svg{width:18px;height:16px;fill:var(--heart)}
-.bar a{display:flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:4px}
+.bar a{display:flex;align-items:center;min-height:44px;padding-inline:10px;margin-right:-10px;font-weight:800;text-underline-offset:4px}
 .open{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:32px 56px;align-content:start;padding-top:clamp(36px,8vh,88px)}
 .open p{max-width:33em;margin:20px 0 28px;font-size:clamp(17px,1.5vw,20px);font-weight:700}
 .win{align-self:end;margin-top:clamp(120px,21vh,200px);background:var(--paper);clip-path:var(--notch)}
@@ -65,14 +72,13 @@ a{color:inherit}
 .win form{display:grid;gap:12px;padding:18px}
 .win label{font-weight:700}
 .row{display:flex;gap:8px}
-input{flex:1;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 16px Nunito,sans-serif}
+input{appearance:none;flex:1;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 16px Nunito,sans-serif}
 input::placeholder{color:#83606f;font-weight:500}
 input:focus-visible{outline-offset:0}
 .row .btn{min-height:48px;padding-inline:18px}
 .dock{align-self:center;display:flex;gap:clamp(4px,1vw,12px);margin:150px 16px 18px;padding:10px clamp(8px,1.4vw,16px) 8px;background:#fff6f3e8;clip-path:var(--notch)}
 .dock a{display:grid;justify-items:center;gap:4px;width:clamp(58px,8vw,84px);padding-top:2px;font-weight:800;font-size:14px;line-height:1.3;text-decoration:none}
 .dock svg{width:44px;height:44px;shape-rendering:crispEdges}
-.dock a:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* shelves */
 .days{padding-block:clamp(56px,8vw,104px) 190px}
@@ -88,6 +94,7 @@ input:focus-visible{outline-offset:0}
 .notes .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px 72px}
 .notes h2+p{margin:22px 0 18px}
 .notes p{max-width:29em}
+.keys{white-space:nowrap}
 kbd{display:inline-block;padding:1px 9px;background:var(--pink);color:var(--ink);font:800 15px/1.5 Nunito,sans-serif}
 dl{display:grid;gap:18px}
 dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;align-items:center}
@@ -112,12 +119,15 @@ dd{justify-self:start;padding:12px 18px;background:var(--paper);color:var(--ink)
 .sum svg{display:block;width:min(100%,600px);height:auto;fill:currentColor;shape-rendering:crispEdges}
 .price p{max-width:32em;font-weight:700}
 .price .why{margin-top:14px;font-weight:500}
-.price ul{display:grid;gap:0;margin-bottom:26px}
+.price ul{display:grid;gap:0;margin-bottom:22px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .price li{padding:12px 0;border-bottom:2px solid var(--ink);font-weight:800}
 
 /* questions */
 .ask{padding-block:clamp(64px,8vw,112px) 200px}
 .ask .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:28px 72px}
+.ask h2+p{margin-top:16px}
+.ask h2+p a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:4px;white-space:nowrap}
 details{border-bottom:2px solid var(--ink)}
 summary{display:flex;justify-content:space-between;gap:20px;padding:16px 0;font-weight:800;font-size:18px;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -127,11 +137,19 @@ details p{max-width:38em;padding:0 32px 20px 0}
 footer{background:var(--plum);color:#fff;padding-block:30px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center}
 footer nav{display:flex;flex-wrap:wrap;gap:0 22px}
-footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:4px}
+footer a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-weight:700;text-underline-offset:4px}
 
-@media(max-width:860px){
-  .open{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:32px}
-  .open p{margin:16px 0 22px}
+/* phone on its side: headline and "Try her" next to each other */
+@media(max-width:940px) and (orientation:landscape){
+  .open{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;padding-top:26px}
+  .open p{margin:14px 0 18px}
+  .win{align-self:start;margin-top:122px}
+  .win form{gap:10px;padding:12px 14px 14px}
+}
+@media(max-width:860px) and (orientation:portrait),(max-width:640px){
+  /* the space around the button leaves room for her and a one-line bubble */
+  .open{grid-template-columns:minmax(0,1fr);gap:66px;padding-top:28px}
+  .open p{margin:14px 0 58px}
   .win{margin-top:0;align-self:start}
   .dock{margin-top:142px}
   .shelf{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px;margin-top:40px}
@@ -141,10 +159,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;
 }
 @media(max-width:520px){
   body{font-size:16px}
+  .open{gap:46px}
+  .open p{margin-bottom:44px}
+  .win form{padding:13px 16px 15px}
   .dock svg{width:38px;height:38px}
   .dock a{font-size:13px}
   dl div{grid-template-columns:minmax(0,1fr);gap:6px}
   #pet{--s:112px}
+  #say{max-width:calc(100vw - 24px);padding:8px 14px;font-size:15px}
   #all{grid-template-columns:repeat(7,minmax(0,1fr))}
   .dock{margin:124px 8px 14px}
 }
@@ -153,26 +175,28 @@ footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;
 </head>
 <body>
 
+<main>
 <div class="desk" id="top">
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="bar">
     <b><svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>Tiny Someone</b>
     <a href="#price">Price</a>
   </div>
-  <main class="open wrap">
+  <div class="open wrap">
     <div>
       <h1>Someone you love, living on your Dock</h1>
       <p>Send us a few photos of them. We make a tiny pixel version who walks around your Mac, naps on your windows and leaves you little notes.</p>
       <a class="btn" href="#price">Get one made</a>
+      <noscript><p>Turn on JavaScript to meet her and see the whole page.</p></noscript>
     </div>
     <div class="win" data-ledge="win">
       <header><i></i><i></i><span>Try her</span></header>
       <form id="talk">
         <label for="line">Type a line and she'll come and say it. Or pick her up and throw her.</label>
-        <div class="row"><input id="line" maxlength="80" autocomplete="off" placeholder="Did you eat lunch?"><button class="btn">Say it</button></div>
+        <div class="row"><input id="line" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Did you eat lunch?"><button class="btn">Say it</button></div>
       </form>
     </div>
-  </main>
+  </div>
   <nav class="dock" id="dock" data-ledge aria-label="On this page"></nav>
 </div>
 
@@ -189,7 +213,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;
     <div>
       <h2>The notes are in your words</h2>
       <p>You write what your person says: the inside jokes, the nagging, the thing they always say at bedtime. Change the lines whenever you like, and add birthdays and anniversaries.</p>
-      <p>Want one right now? Press <kbd>Control</kbd> <kbd>Option</kbd> <kbd>G</kbd> in any app.</p>
+      <p>Want one right now? Press <span class="keys"><kbd>Control</kbd> <kbd>Option</kbd> <kbd>G</kbd></span> in any app.</p>
     </div>
     <dl id="lines"></dl>
   </div>
@@ -225,14 +249,15 @@ footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;
         <li>Your own notes, birthdays and anniversaries</li>
         <li>A Mac app that works offline, with no account</li>
       </ul>
-      <a class="btn off" id="buy" role="link" aria-disabled="true">Orders open soon</a>
+      <p id="soon">Orders open soon. Until then, ask us anything.</p>
+      <div class="acts"><a class="btn" id="buy" hidden>Get one made</a><a class="btn" href="https://wa.me/919322533768?text=Hi!%20I%27d%20like%20to%20ask%20about%20a%20Tiny%20Someone." target="_blank" rel="noopener">Message us on WhatsApp</a></div>
     </div>
   </div>
 </section>
 
 <section class="ask" id="ask">
   <div class="wrap">
-    <h2>Questions</h2>
+    <div><h2>Questions</h2><p>Something else? WhatsApp us on <a href="https://wa.me/919322533768?text=Hi!%20I%27d%20like%20to%20ask%20about%20a%20Tiny%20Someone." target="_blank" rel="noopener">+91 93225 33768</a></p></div>
     <div>
       <details open><summary>Which computers does it work on?</summary><p>Macs running macOS 13 Ventura or later. There's no Windows version.</p></details>
       <details><summary>Will it slow my Mac down?</summary><p>No. On an M1 MacBook Air it averaged about a third of one percent of the processor, and used 10 to 25 MB of memory.</p></details>
@@ -243,6 +268,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;
     </div>
   </div>
 </section>
+</main>
 
 <footer data-ledge>
   <div class="wrap">
@@ -251,18 +277,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;
   </div>
 </footer>
 
-<div id="say" aria-hidden="true"></div>
-<button id="pet" class="sp" type="button" aria-label="Ask her to say something"></button>
+<div id="stage"><button id="pet" class="sp" type="button" aria-label="Ask her to say something"></button><div id="say" aria-hidden="true"></div></div>
 <div class="sr" id="heard" role="status"></div>
 
 <script>
 {
-/* Paste the payment link here to open orders. Empty = the button reads "Orders open soon". */
+/* Paste the payment link here to open orders. Empty = the page says "Orders open soon". */
 const ORDER_URL='';
 
 const $=q=>document.querySelector(q), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(ORDER_URL){const b=$('#buy');b.href=ORDER_URL;b.textContent='Get one made';b.classList.remove('off');b.removeAttribute('aria-disabled');b.removeAttribute('role')}
+if(ORDER_URL){const b=$('#buy');b.href=ORDER_URL;b.hidden=false;$('#soon').hidden=true}
 
 /* ---------- content ---------- */
 const poses=[
@@ -299,23 +324,23 @@ $('#dock').innerHTML=icons.map(([h,t,bg,g])=>`<a href="${h}"><svg viewBox="-1 -1
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
 const paint=()=>{
-  const c=$('#sky'),b=c.getBoundingClientRect(),W=c.width=Math.ceil(b.width/4),H=c.height=Math.ceil(b.height/4),g=c.getContext('2d'),im=g.createImageData(W,H);
+  const c=$('#sky'),b=c.getBoundingClientRect(),W=c.width=Math.ceil(b.width/4),H=c.height=Math.ceil(b.height/4),g=c.getContext('2d'),im=g.createImageData(W,H),out=im.data;
   const ramp=['#f58fae','#f7a0b8','#f9b2bd','#fcc6bd','#ffdcc0','#ffe9cb'].map(hex);
-  const far=hex('#f0909f'),mid=hex('#df7390'),near=hex('#c95a82'),light=[hex('#f8a8a8'),hex('#ec8a9d'),hex('#d96d90')],sunC=hex('#fff3d6'),cl=hex('#ffe4e2');
+  const far=hex('#f0909f'),mid=hex('#df7390'),near=hex('#c95a82'),light=[hex('#f8a8a8'),hex('#ec8a9d'),hex('#d96d90')],sunC=hex('#fff3d6'),cl=hex('#ffe4e2'),hills=[far,mid,near];
   const wide=W>H, sx=W*(wide?.73:.78), sy=H*(wide?.40:.60), sr=Math.min(W,H)*(wide?.27:.24);
   const ridge=[x=>H*.66+Math.sin(x/47+1)*H*.045+Math.sin(x/19)*H*.012,
                x=>H*.75+Math.sin(x/61+3.6)*H*.055+Math.sin(x/13+1)*1.4-Math.max(0,3.4-Math.abs((x*7%53)/3-7))*1.1,
-               x=>H*.85+Math.sin(x/83+.4)*H*.04+Math.sin(x/23)*1.5];
+               x=>H*.85+Math.sin(x/83+.4)*H*.04+Math.sin(x/23)*1.5].map(f=>Array.from({length:W},(_,x)=>Math.round(f(x))));
   const clouds=[[.10,.13,30],[.46,.09,22],[.91,.17,34],[.60,.50,26],[.28,.56,20]].map(([x,y,r])=>[x*W,y*H,r]);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  for(let y=0;y<H;y++){const near4=clouds.filter(c=>y-c[1]<3&&c[1]-y<8);for(let x=0;x<W;x++){
     const d=bayer[(y%4)*4+x%4], v=Math.min(1,y/(H*.72))*(ramp.length-1), i=Math.floor(v);
     let p=ramp[Math.min(ramp.length-1,i+(v-i>d?1:0))];
     const q=Math.hypot(x-sx,y-sy); 
     if(q<sr&&1-(y-sy)/sr*.9>d*.95)p=sunC; else if(q<sr*1.35&&(1.35-q/sr)*1.1>d)p=ramp[5];
-    for(const [cx,cy,r] of clouds){const dx=Math.abs(x-cx),dy=y-cy,h=Math.round((1-dx/r)*4+Math.sin(x*.9)*.6+(dx<r*.4?2.5:0)); if(dx<r&&dy<=0&&-dy<h)p=cl; else if(dx<r*.8&&dy>0&&dy<3&&d<.5)p=cl}
-    [far,mid,near].forEach((col,k)=>{const t=y-Math.round(ridge[k](x)); if(t>=0)p=t<10&&(1-t/10)*.9>d?light[k]:col});
-    im.data.set([p[0],p[1],p[2],255],(y*W+x)*4);
-  }
+    for(const [cx,cy,r] of near4){const dx=Math.abs(x-cx),dy=y-cy,h=Math.round((1-dx/r)*4+Math.sin(x*.9)*.6+(dx<r*.4?2.5:0)); if(dx<r&&dy<=0&&-dy<h)p=cl; else if(dx<r*.8&&dy>0&&dy<3&&d<.5)p=cl}
+    for(let k=0;k<3;k++){const t=y-ridge[k][x]; if(t>=0)p=t<10&&(1-t/10)*.9>d?light[k]:hills[k]}
+    const o=(y*W+x)*4;out[o]=p[0];out[o+1]=p[1];out[o+2]=p[2];out[o+3]=255;
+  }}
   g.putImageData(im,0,0);
 };
 
@@ -331,22 +356,21 @@ stills.forEach(e=>{show(e,e.dataset.a,0);eye.observe(e)});
 /* ---------- her ---------- */
 const pet=$('#pet'),bub=$('#say'),G=1900;
 const p={x:0,y:0,vx:0,vy:0,st:'fall',a:'fall',t0:0,flip:0,until:0,ledge:null,aim:null,tx:0,hurt:0};
-let S=128,ledges=[],now=0,quiet=0,bubT=0,chat=rnd(16,26),pokes=[],hold=null;
-const lines={hello:['Oh hi! I definitely wasn’t waiting for you. (I was.)'],
+let S=128,W=0,bw=0,bh=0,ledges=[],now=0,quiet=0,bubT=0,chat=rnd(16,26),pokes=[],hold=null;
+const lines={hello:['Oh hi! I definitely wasn’t waiting for you. (I was.)','Oh hi! I wasn’t waiting. (I was.)'],
   any:['Did you drink water today?','Stop working. Look at me.','You’re doing great. Just so you know.','I’m bored. Entertain me.','Remember to stretch your back!','What are we doing this weekend?','Fun fact: I’m always on your side.','Snack break? I vote snack break.'],
   poke:['Hehe, hi!','That tickles!','You called?','Boop!'],mad:['Okay, okay, stop poking me','Do that again and see what happens.','Hmph.'],ow:['Ow! Rude.']};
-const vw=()=>document.documentElement.clientWidth;
 const measure=()=>{
-  S=pet.offsetWidth;
-  ledges=[...document.querySelectorAll('[data-ledge]')].map(e=>{const r=e.getBoundingClientRect(),m=S*.32,c=e.dataset.ledge=='win'&&vw()<=860?$('.open .btn').getBoundingClientRect().right+4:0;/* on phones, keep clear of the button above the window */
-    return{e,y:r.top+scrollY,a:Math.max(m,r.left+m,c+m),b:Math.min(vw()-m,r.right-m)}});
+  S=pet.offsetWidth;W=document.documentElement.clientWidth;bw=bub.offsetWidth;bh=bub.offsetHeight;
+  ledges=[...document.querySelectorAll('[data-ledge]')].map(e=>{const r=e.getBoundingClientRect(),m=S*.32,c=e.dataset.ledge=='win'&&W<=860?$('.open .btn').getBoundingClientRect().right+4:0;/* on phones, keep clear of the button above the window */
+    return{e,y:r.top+scrollY,a:Math.max(m,r.left+m,c+m),b:Math.min(W-m,r.right-m)}});
   if(p.ledge){p.ledge=ledges.find(l=>l.e===p.ledge.e)||ledges.find(l=>l.e.id=='dock');p.y=p.ledge.y;p.x=Math.min(p.ledge.b,Math.max(p.ledge.a,p.x));p.tx=Math.min(p.ledge.b,Math.max(p.ledge.a,p.tx))}
   if(p.aim)p.aim=ledges.find(l=>l.e===p.aim.e)||null;
 };
 const anim=(a,flip=0)=>{if(p.a!==a||p.flip!==flip){p.a=a;p.flip=flip;p.t0=now}};
-const say=(t,live)=>{bub.textContent=t;bub.classList.add('on');bubT=now+Math.min(7,2.6+t.length*.055);if(live)$('#heard').textContent=t};
+const say=(t,live)=>{bub.textContent=t;bw=bub.offsetWidth;bh=bub.offsetHeight;bub.classList.add('on');bubT=now+Math.min(7,2.6+t.length*.055);if(live)$('#heard').textContent=t};
 const rest=(a,s)=>{p.st='rest';p.until=now+s;anim(a)};
-const inView=l=>l.y>scrollY+S*.9&&l.y<scrollY+innerHeight+2;
+const inView=l=>l.y>scrollY+S*1.3&&l.y<scrollY+innerHeight+2;
 const go=(x,fast)=>{p.tx=Math.min(p.ledge.b,Math.max(p.ledge.a,x));p.st='go';p.fast=fast};
 const leap=(l,x)=>{
   x=Math.min(l.b,Math.max(l.a,x));
@@ -354,8 +378,13 @@ const leap=(l,x)=>{
   const up=Math.max(0,p.y-l.y)+56,t=Math.sqrt(2*up/G)+Math.sqrt(2*(l.y-(p.y-up))/G);
   p.vy=-Math.sqrt(2*up*G);p.vx=(x-p.x)/t;p.aim=l;p.ledge=null;p.st='air';p.hurt=0;p.t0=now;p.air=t;p.a='jump';p.flip=p.vx<0?1:0;
 };
+/* nowhere on screen to stand: wait on the nearest ledge until the reader gets there */
+const park=()=>{
+  const c=scrollY+innerHeight/2,l=ledges.reduce((a,b)=>Math.abs(b.y-c)<Math.abs(a.y-c)?b:a);
+  p.ledge=l;p.aim=null;p.x=Math.min(l.b,Math.max(l.a,p.x));p.y=l.y;p.vx=p.vy=p.hurt=0;rest('idle',2);
+};
 const dropIn=()=>{
-  const ls=ledges.filter(inView);if(!ls.length)return;
+  const ls=ledges.filter(inView);if(!ls.length)return p.st=='air'&&park();
   const l=ls[ls.length-1];p.x=rnd(l.a+(l.b-l.a)*.2,l.a+(l.b-l.a)*.8);bub.classList.remove('on');
   if(calm){p.ledge=l;p.y=l.y;rest('idle',3);return}
   p.y=scrollY-8;p.vx=0;p.vy=120;p.aim=l;p.ledge=null;p.st='air';p.hurt=0;anim('fall');
@@ -363,7 +392,7 @@ const dropIn=()=>{
 const land=l=>{
   p.ledge=l;p.y=l.y;p.vx=p.vy=0;p.aim=null;
   if(p.hurt){p.hurt=0;rest('annoyed',3.2);say(pick(lines.ow))}
-  else if(!p.met){p.met=1;rest('wave',3);say(lines.hello[0])}
+  else if(!p.met){p.met=1;rest('wave',3);say(lines.hello[W<=520?1:0])}
   else if(l.e.tagName=='FOOTER')rest('sleep',30);
   else rest('idle',1.2);
 };
@@ -385,20 +414,23 @@ const step=dt=>{
     else{p.x+=Math.sign(d)*v;p.fast?anim('run',d<0?1:0):anim(d<0?'left':'walk')}
   }else if(p.st=='air'){
     const y=p.y;p.vy=Math.min(2600,p.vy+G*dt);p.y+=p.vy*dt;p.x+=p.vx*dt;
-    const m=S*.32;if(p.x<m||p.x>vw()-m){p.x=Math.min(vw()-m,Math.max(m,p.x));p.vx*=-.45}
+    const m=S*.32;if(p.x<m||p.x>W-m){p.x=Math.min(W-m,Math.max(m,p.x));p.vx*=-.45}
     if(p.vy>0){const l=(p.aim?[p.aim]:ledges).filter(l=>y<=l.y+1&&p.y>=l.y&&(p.aim||(p.x>l.a-S*.3&&p.x<l.b+S*.3))).sort((a,b)=>a.y-b.y)[0];if(l)return land(l)}
     if(p.y>Math.max(scrollY+innerHeight+S*1.4,p.aim?p.aim.y+S:0))dropIn();
   }else if(p.st=='rest'&&now>p.until)next();
 };
+const put=(e,k,v)=>{const c=e.css||={};if(c[k]!==v)e.style.setProperty(k,c[k]=v)};
 const draw=()=>{
   const s=p.a=='jump'&&p.st=='air'?Math.min(.49,(now-p.t0)/p.air*.5):now-p.t0;
   show(pet,p.a,s);
-  pet.style.transform=`translate(${Math.round(p.x-S/2)}px,${Math.round(p.y-S+S*6/128)}px)${p.flip?' scaleX(-1)':''}`;
+  put(pet,'transform',`translate(${Math.round(p.x-S/2)}px,${Math.round(p.y-S+S*6/128)}px)${p.flip?' scaleX(-1)':''}`);
+  /* on the first screen a finger can lift her any way; further down, an up or down swipe scrolls the page */
+  if(p.ledge)put(pet,'touch-action',p.ledge.e.closest('.desk')?'none':'pan-y');
   if(bub.classList.contains('on')){
     if(now>bubT)bub.classList.remove('on');
-    const w=bub.offsetWidth,h=bub.offsetHeight,head=S*(p.a=='sleep'||p.a=='cat'?.52:p.a=='sit'?.7:.82),x=Math.min(vw()-w-12,Math.max(12,p.x-w/2));
-    bub.style.transform=`translate(${Math.round(x)}px,${Math.round(p.y-head-h-6)}px)`;
-    bub.style.setProperty('--tail',Math.min(w-22,Math.max(22,p.x-x))+'px');
+    const w=bw,h=bh,head=S*(p.a=='sleep'||p.a=='cat'?.52:p.a=='sit'?.7:.82),x=Math.min(W-w-12,Math.max(12,p.x-w/2));
+    put(bub,'transform',`translate(${Math.round(x)}px,${Math.round(p.y-head-h-6)}px)`);
+    put(bub,'--tail',Math.round(Math.min(w-22,Math.max(22,p.x-x)))+'px');
   }
 };
 let last=performance.now();
@@ -418,11 +450,12 @@ const poke=()=>{
   if(pokes.length>=4){rest('annoyed',3);say(pick(lines.mad),1)}
   else{rest(pick(['happy','blush','laugh','heart','wave']),2.6);say(pick(lines.poke),1)}
 };
-pet.addEventListener('pointerdown',e=>{if(e.button)return;hold={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:p.x-e.pageX,dy:p.y-e.pageY,m:[],on:0};pet.setPointerCapture(e.pointerId)});
+pet.addEventListener('pointerdown',e=>{if(e.button||hold)return;hold={slop:e.pointerType=='touch'?10:5,id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:p.x-e.pageX,dy:p.y-e.pageY,m:[],on:0};pet.setPointerCapture(e.pointerId)});
 pet.addEventListener('pointermove',e=>{
   if(!hold||hold.id!==e.pointerId)return;
-  if(!hold.on&&Math.hypot(e.clientX-hold.sx,e.clientY-hold.sy)>5){hold.on=1;p.st='held';p.ledge=p.aim=null;pet.classList.add('held');bub.classList.remove('on');anim('drag')}
-  if(hold.on){p.x=Math.min(vw()-S*.3,Math.max(S*.3,e.pageX+hold.dx));p.y=e.pageY+hold.dy;hold.m.push([e.timeStamp,p.x,p.y]);hold.m=hold.m.filter(m=>e.timeStamp-m[0]<90)}
+  const mx=Math.abs(e.clientX-hold.sx),my=Math.abs(e.clientY-hold.sy);
+  if(!hold.on&&Math.hypot(mx,my)>hold.slop&&(e.pointerType!='touch'||pet.css['touch-action']=='none'||mx>my)){hold.on=1;p.st='held';p.ledge=p.aim=null;pet.classList.add('held');bub.classList.remove('on');anim('drag')}
+  if(hold.on){p.x=Math.min(W-S*.3,Math.max(S*.3,e.pageX+hold.dx));p.y=e.pageY+hold.dy;hold.m.push([e.timeStamp,p.x,p.y]);hold.m=hold.m.filter(m=>e.timeStamp-m[0]<90)}
 });
 const drop=e=>{
   if(!hold||hold.id!==e.pointerId)return;const h=hold;hold=null;pet.classList.remove('held');
@@ -430,9 +463,9 @@ const drop=e=>{
   pet.skip=1;setTimeout(()=>pet.skip=0,0);
   const a=h.m[0],b=h.m[h.m.length-1],s=a&&b&&b[0]>a[0]&&e.timeStamp-b[0]<60?1000/(b[0]-a[0]):0,cap=v=>Math.min(1500,Math.max(-1500,v));
   if(calm){p.st='air';dropIn();return}
-  p.vx=s?cap((b[1]-a[1])*s):0;p.vy=s?cap((b[2]-a[2])*s):0;p.st='air';p.hurt=Math.hypot(p.vx,p.vy)>500;anim('fall');
+  if(e.type!='pointerup')p.vx=p.vy=0;else p.vx=s?cap((b[1]-a[1])*s):0;if(e.type=='pointerup')p.vy=s?cap((b[2]-a[2])*s):0;p.st='air';p.hurt=Math.hypot(p.vx,p.vy)>500;anim('fall');
 };
-pet.addEventListener('pointerup',drop);pet.addEventListener('pointercancel',drop);
+for(const k of ['pointerup','pointercancel','lostpointercapture'])pet.addEventListener(k,drop);
 pet.addEventListener('click',()=>{if(!pet.skip)poke()});
 
 /* come over when someone types */
@@ -444,16 +477,18 @@ const come=()=>{
   if(p.ledge!==l)leap(l,x);else if(Math.abs(p.x-x)>90&&!calm)go(x,1);
 };
 line.addEventListener('input',come);
-$('#talk').addEventListener('submit',e=>{e.preventDefault();const t=line.value.trim()||line.placeholder;come();if(p.st=='rest'||p.st=='go')rest('heart',3);say(t,1);line.value=''});
+$('#talk').addEventListener('submit',e=>{e.preventDefault();const t=line.value.trim()||line.placeholder;come();if(p.st=='rest'||p.st=='go')rest('heart',3);say(t,1);line.value='';if(matchMedia('(pointer:coarse)').matches)line.blur()});
 
 /* follow the reader down the page */
-let sT;addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{if(p.st=='held')return;const y=p.y;if(y<scrollY+S*.5||y-S*.6>scrollY+innerHeight)dropIn()},420)},{passive:true});
+const follow=()=>{if(p.st!='held'&&(p.y<scrollY+S*.5||p.y-S*.6>scrollY+innerHeight))dropIn()};
+let sT;const soon=()=>{clearTimeout(sT);sT=setTimeout(follow,420)};
+addEventListener('scroll',soon,{passive:true});addEventListener('load',soon);addEventListener('pageshow',soon);
 
 paint();measure();
-let pw=innerWidth,ph=0;
+let pw=innerWidth,ph=$('.desk').offsetHeight;
 const ro=new ResizeObserver(()=>{measure();const h=$('.desk').offsetHeight;if(innerWidth!==pw||h!==ph){pw=innerWidth;ph=h;paint()}});ro.observe(document.body);
 document.fonts?.ready.then(measure);
-{const n=vw()<=860,d=ledges.find(l=>n?l.e.dataset.ledge=='win':l.e.id=='dock');p.x=d.a+(d.b-d.a)*(n?.6:.3);
+{const n=W<=860,d=ledges.find(l=>n?l.e.dataset.ledge=='win':l.e.id=='dock');p.x=d.a+(d.b-d.a)*(n?.6:.3);
  if(calm){p.met=1;p.ledge=d;p.y=d.y;rest('wave',9)}else{p.y=scrollY-20;p.vy=100;p.aim=d;p.st='air'}
  if(scrollY>innerHeight*.6)dropIn()}
 draw();requestAnimationFrame(frame);
