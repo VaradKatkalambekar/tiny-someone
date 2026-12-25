@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tiny Someone for Mac</title>
+<meta name="claude:search" content="Landing page for a made-to-order Mac desktop companion: a small pixel-art person made from your photos who walks on the Dock, naps and leaves notes. Visitors can pick her up, throw her, or type a line for her to say. Pink pixel-art sunset, orange price band, questions at the end. Also a desktop pet or virtual pet shop page.">
+<meta name="description" content="Send a few photos of someone you love. We turn them into a tiny pixel person who lives on your Mac's Dock.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tiny Someone: someone you love, living on your Dock">
+<meta property="og:description" content="Send a few photos of someone you love. We turn them into a tiny pixel person who lives on your Mac's Dock.">
+<meta property="og:url" content="https://varadkatkalambekar.github.io/tiny-someone/">
+<meta property="og:image" content="https://varadkatkalambekar.github.io/tiny-someone/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap">
+<link rel="preload" as="image" href="sprites.webp">
+<style>
+:root{color-scheme:light;--ink:#2b1523;--plum:#3a1b30;--pink:#f7a8bb;--blush:#ffeef0;--hoodie:#f58d2a;--heart:#e8344e;--paper:#fffaf5;
+  --px:4px;--notch:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;position:relative;background:var(--blush);color:var(--ink);font:500 17px/1.55 Nunito,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+h1,h2{font-family:"Pixelify Sans",Nunito,sans-serif;font-weight:600;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,76px)}
+h2{font-size:clamp(34px,4.2vw,54px)}
+h3{font:800 18px/1.25 Nunito,sans-serif}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--heart);outline-offset:3px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border:0;background:var(--ink);color:#fff;font:800 17px/1.2 Nunito,sans-serif;text-decoration:none;cursor:pointer;clip-path:var(--notch)}
+.btn:hover{background:var(--heart)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:-8px}
+.btn.off,.btn.off:hover{background:#fff;color:var(--ink);cursor:default}
+#notes,#price{scroll-margin-top:min(180px,24vh)}
+
+/* sprites: one 13 x 7 sheet, position set by script */
+.sp{display:block;width:var(--s,128px);height:var(--s,128px);background:url(sprites.webp) 0 0/1300% 700% no-repeat;image-rendering:pixelated}
+
+/* her */
+#pet{position:absolute;left:0;top:0;z-index:20;--s:128px;padding:0;border:0;background-color:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;clip-path:inset(12% 10% 0)}
+#pet.held{cursor:grabbing}
+#say{position:absolute;left:0;top:0;z-index:21;max-width:min(270px,100vw - 24px);width:max-content;padding:10px 16px;background:var(--paper);color:var(--ink);border:2px solid var(--hoodie);border-radius:18px;font-weight:700;font-size:16px;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s;overflow-wrap:anywhere}
+#say.on{opacity:1}
+#say::after{content:"";position:absolute;left:var(--tail,50%);bottom:-9px;width:14px;height:14px;margin-left:-7px;background:var(--paper);border:solid var(--hoodie);border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+/* first screen: a desktop */
+.desk{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:max(100svh,640px);background:var(--pink);overflow:clip}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:0 max(20px,calc(50vw - 590px));background:#fff6f3d9}
+.bar b{display:flex;align-items:center;gap:10px;font:600 21px/1 "Pixelify Sans",Nunito,sans-serif}
+.bar svg{width:18px;height:16px;fill:var(--heart)}
+.bar a{display:flex;align-items:center;min-height:44px;font-weight:800;text-underline-offset:4px}
+.open{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:32px 56px;align-content:start;padding-top:clamp(36px,8vh,88px)}
+.open p{max-width:33em;margin:20px 0 28px;font-size:clamp(17px,1.5vw,20px);font-weight:700}
+.win{align-self:end;margin-top:clamp(120px,21vh,200px);background:var(--paper);clip-path:var(--notch)}
+.win header{display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--plum);color:#fff;font-weight:800;font-size:15px}
+.win header i{width:12px;height:12px;background:var(--pink)}
+.win header i+i{background:var(--hoodie)}
+.win header span{margin-left:6px}
+.win form{display:grid;gap:12px;padding:18px}
+.win label{font-weight:700}
+.row{display:flex;gap:8px}
+input{flex:1;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 16px Nunito,sans-serif}
+input::placeholder{color:#83606f;font-weight:500}
+input:focus-visible{outline-offset:0}
+.row .btn{min-height:48px;padding-inline:18px}
+.dock{align-self:center;display:flex;gap:clamp(4px,1vw,12px);margin:150px 16px 18px;padding:10px clamp(8px,1.4vw,16px) 8px;background:#fff6f3e8;clip-path:var(--notch)}
+.dock a{display:grid;justify-items:center;gap:4px;width:clamp(58px,8vw,84px);padding-top:2px;font-weight:800;font-size:14px;line-height:1.3;text-decoration:none}
+.dock svg{width:44px;height:44px;shape-rendering:crispEdges}
+.dock a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* shelves */
+.days{padding-block:clamp(56px,8vw,104px) 190px}
+.days h2{max-width:14em}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px}
+.shelf li{display:grid;grid-template-rows:auto 1fr}
+.shelf .sp{--s:clamp(144px,19vw,240px);margin:0 0 calc(var(--s)*-.047) calc(var(--s)*-.16)}
+.shelf div{padding:18px 20px 0 0;border-top:8px solid var(--plum)}
+.shelf p{max-width:19em}
+
+/* notes */
+.notes{background:var(--plum);color:#fff;padding-block:clamp(64px,8vw,112px)}
+.notes .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px 72px}
+.notes h2+p{margin:22px 0 18px}
+.notes p{max-width:29em}
+kbd{display:inline-block;padding:1px 9px;background:var(--pink);color:var(--ink);font:800 15px/1.5 Nunito,sans-serif}
+dl{display:grid;gap:18px}
+dl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;align-items:center}
+dt{color:#ffc9d5;font-weight:700;line-height:1.3}
+dd{justify-self:start;padding:12px 18px;background:var(--paper);color:var(--ink);border-radius:4px 20px 20px 20px;font-weight:700;font-size:18px;line-height:1.35}
+
+/* made from photos */
+.made{background:var(--pink);padding-top:clamp(64px,8vw,112px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 48px;margin-top:40px;counter-reset:s}
+.steps li{counter-increment:s;padding-top:14px;border-top:4px solid var(--ink)}
+.steps h3::before{content:counter(s) ". "}
+.steps p{max-width:25em;margin-top:6px}
+.sheet{margin-top:48px}
+#all{display:grid;grid-template-columns:repeat(13,minmax(0,1fr))}
+#all .sp{width:100%;height:auto;aspect-ratio:1}
+.sheet figcaption{padding:20px 0 178px;font-weight:700}
+
+/* price */
+.price{background:var(--hoodie);padding-block:clamp(56px,7vw,96px)}
+.price .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px 72px;align-items:center}
+.sum{margin:30px 0 14px}
+.sum svg{display:block;width:min(100%,600px);height:auto;fill:currentColor;shape-rendering:crispEdges}
+.price p{max-width:32em;font-weight:700}
+.price .why{margin-top:14px;font-weight:500}
+.price ul{display:grid;gap:0;margin-bottom:26px}
+.price li{padding:12px 0;border-bottom:2px solid var(--ink);font-weight:800}
+
+/* questions */
+.ask{padding-block:clamp(64px,8vw,112px) 200px}
+.ask .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:28px 72px}
+details{border-bottom:2px solid var(--ink)}
+summary{display:flex;justify-content:space-between;gap:20px;padding:16px 0;font-weight:800;font-size:18px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 26px/1 "Pixelify Sans",sans-serif;color:var(--heart)}
+details[open] summary::after{content:"\2212"}
+details p{max-width:38em;padding:0 32px 20px 0}
+footer{background:var(--plum);color:#fff;padding-block:30px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:0 22px}
+footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:4px}
+
+@media(max-width:860px){
+  .open{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:32px}
+  .open p{margin:16px 0 22px}
+  .win{margin-top:0;align-self:start}
+  .dock{margin-top:142px}
+  .shelf{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px;margin-top:40px}
+  .shelf+.shelf{margin-top:36px}
+  .notes .wrap,.price .wrap,.ask .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  body{font-size:16px}
+  .dock svg{width:38px;height:38px}
+  .dock a{font-size:13px}
+  dl div{grid-template-columns:minmax(0,1fr);gap:6px}
+  #pet{--s:112px}
+  #all{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .dock{margin:124px 8px 14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#say{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="desk" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="bar">
+    <b><svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>Tiny Someone</b>
+    <a href="#price">Price</a>
+  </div>
+  <main class="open wrap">
+    <div>
+      <h1>Someone you love, living on your Dock</h1>
+      <p>Send us a few photos of them. We make a tiny pixel version who walks around your Mac, naps on your windows and leaves you little notes.</p>
+      <a class="btn" href="#price">Get one made</a>
+    </div>
+    <div class="win" data-ledge="win">
+      <header><i></i><i></i><span>Try her</span></header>
+      <form id="talk">
+        <label for="line">Type a line and she'll come and say it. Or pick her up and throw her.</label>
+        <div class="row"><input id="line" maxlength="80" autocomplete="off" placeholder="Did you eat lunch?"><button class="btn">Say it</button></div>
+      </form>
+    </div>
+  </main>
+  <nav class="dock" id="dock" data-ledge aria-label="On this page"></nav>
+</div>
+
+<section class="days" id="days">
+  <div class="wrap">
+    <h2>She has the run of your screen</h2>
+    <ul class="shelf" id="s1"></ul>
+    <ul class="shelf" id="s2"></ul>
+  </div>
+</section>
+
+<section class="notes" id="notes" data-ledge>
+  <div class="wrap">
+    <div>
+      <h2>The notes are in your words</h2>
+      <p>You write what your person says: the inside jokes, the nagging, the thing they always say at bedtime. Change the lines whenever you like, and add birthdays and anniversaries.</p>
+      <p>Want one right now? Press <kbd>Control</kbd> <kbd>Option</kbd> <kbd>G</kbd> in any app.</p>
+    </div>
+    <dl id="lines"></dl>
+  </div>
+</section>
+
+<section class="made" id="made">
+  <div class="wrap">
+    <h2>Made from your photos, in every pose</h2>
+    <ol class="steps">
+      <li><h3>Send a few photos</h3><p>Clear ones, of someone who's happy to be turned into pixels.</p></li>
+      <li><h3>We make your person</h3><p>Their hair, their face, their favourite hoodie, in every pose they'll need.</p></li>
+      <li><h3>They move in</h3><p>You get a Mac app with your person inside, saying the lines you wrote.</p></li>
+    </ol>
+  </div>
+  <figure class="sheet">
+    <div id="all" role="img" aria-label="All 91 frames of one pixel person with curly hair and an orange hoodie: walking, running, jumping, sleeping, waving, laughing, sulking, dancing and more"></div>
+    <figcaption class="wrap">This is every frame of her, all 91. Your person gets a full set of their own.</figcaption>
+  </figure>
+</section>
+
+<section class="price" id="price" data-ledge>
+  <div class="wrap">
+    <div>
+      <h2>Launch price</h2>
+      <div class="sum"><span class="sr">₹5,599</span><svg viewBox="0 0 39 9" aria-hidden="true"><path d="M0 0h7v1h-7zM4 1h2v1h-2zM0 2h7v1h-7zM4 3h2v1h-2zM0 4h5v1h-5zM1 5h2v1h-2zM2 6h2v1h-2zM3 7h2v1h-2zM9 0h6v1h-6zM9 1h2v1h-2zM9 2h5v1h-5zM13 3h2v1h-2zM13 4h2v1h-2zM13 5h2v1h-2zM9 6h2v1h-2zM13 6h2v1h-2zM10 7h4v1h-4zM16 6h2v1h-2zM16 7h2v1h-2zM17 8h1v1h-1zM19 0h6v1h-6zM19 1h2v1h-2zM19 2h5v1h-5zM23 3h2v1h-2zM23 4h2v1h-2zM23 5h2v1h-2zM19 6h2v1h-2zM23 6h2v1h-2zM20 7h4v1h-4zM27 0h4v1h-4zM26 1h2v1h-2zM30 1h2v1h-2zM26 2h2v1h-2zM30 2h2v1h-2zM27 3h5v1h-5zM30 4h2v1h-2zM30 5h2v1h-2zM26 6h2v1h-2zM30 6h2v1h-2zM27 7h4v1h-4zM34 0h4v1h-4zM33 1h2v1h-2zM37 1h2v1h-2zM33 2h2v1h-2zM37 2h2v1h-2zM34 3h5v1h-5zM37 4h2v1h-2zM37 5h2v1h-2zM33 6h2v1h-2zM37 6h2v1h-2zM34 7h4v1h-4z"/></svg></div>
+      <p>For the first 100 people. After that it's ₹6,999. You pay once, and the app doesn't expire.</p>
+      <p class="why">Each one is made to order. We build a full set of poses from your photos, clean up and line up every frame, then make an app with your person and your words inside. Nobody else gets the same one.</p>
+    </div>
+    <div>
+      <ul>
+        <li>Your person, made from your photos</li>
+        <li>The full set of poses and animations</li>
+        <li>Your own notes, birthdays and anniversaries</li>
+        <li>A Mac app that works offline, with no account</li>
+      </ul>
+      <a class="btn off" id="buy" role="link" aria-disabled="true">Orders open soon</a>
+    </div>
+  </div>
+</section>
+
+<section class="ask" id="ask">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div>
+      <details open><summary>Which computers does it work on?</summary><p>Macs running macOS 13 Ventura or later. There's no Windows version.</p></details>
+      <details><summary>Will it slow my Mac down?</summary><p>No. On an M1 MacBook Air it averaged about a third of one percent of the processor, and used 10 to 25 MB of memory.</p></details>
+      <details><summary>Can it see what I type?</summary><p>No. Coming over when you type is optional and off until you turn it on. It then uses the Mac's Accessibility permission to see when a key was last pressed and where your cursor is, never which key or any text. The app makes no network requests at all.</p></details>
+      <details><summary>What if I need to concentrate?</summary><p>Choose Quiet Mode and the notes stop. You can also pause her, or hide her for an hour, from the heart in the menu bar.</p></details>
+      <details><summary>Can I change what they say later?</summary><p>Yes. The notes are in a text file you can open from the heart menu. Edit it, choose Reload Messages, and the new lines are in.</p></details>
+      <details><summary>Whose photos can I send?</summary><p>Your own, or those of someone who has said yes.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer data-ledge>
+  <div class="wrap">
+    <span>Tiny Someone, a desktop companion for Mac</span>
+    <nav aria-label="Footer"><a href="#top">Back to the Dock</a><a href="#price">Price</a><a href="#ask">Questions</a></nav>
+  </div>
+</footer>
+
+<div id="say" aria-hidden="true"></div>
+<button id="pet" class="sp" type="button" aria-label="Ask her to say something"></button>
+<div class="sr" id="heard" role="status"></div>
+
+<script>
+{
+/* Paste the payment link here to open orders. Empty = the button reads "Orders open soon". */
+const ORDER_URL='';
+
+const $=q=>document.querySelector(q), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(ORDER_URL){const b=$('#buy');b.href=ORDER_URL;b.textContent='Get one made';b.classList.remove('off');b.removeAttribute('aria-disabled');b.removeAttribute('role')}
+
+/* ---------- content ---------- */
+const poses=[
+  [['jump1','Climbs your windows','Move the window and she rides along.'],
+   ['fall','Hangs off the menu bar','For a few seconds. Then she drops.'],
+   ['annoyed','Can be thrown','She lands on the first ledge below, and sulks.'],
+   ['wave','Comes when you type','She waits by your cursor while you write.']],
+  [['sleep','Naps','More often after eleven at night.'],
+   ['dance','Dances','Every few minutes she finds something to do.'],
+   ['laptop','Works next to you','She has deadlines too.'],
+   ['cat','Has a cat','Neither of them is working.']]];
+poses.forEach((row,i)=>$('#s'+(i+1)).innerHTML=row.map(([a,t,p])=>`<li><i class="sp" data-a="${a}"></i><div><h3>${t}</h3><p>${p}</p></div></li>`).join(''));
+$('#lines').innerHTML=[
+  ['In the morning','Morning! Did you have breakfast? Real breakfast?'],
+  ['In the afternoon','Have you eaten lunch? Don’t lie to me.'],
+  ['After 90 minutes straight','Stand up, stretch, look at something far away. Doctor’s orders.'],
+  ['When you ignore her','If you don’t pay attention to me, I’m sitting on the Trash.'],
+  ['When you poke her','Do that again and see what happens.'],
+  ['Late at night','Night owl mode again? I’m watching you.'],
+  ['On your anniversary','Another year of us! I love you.']
+].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+
+/* Dock icons, drawn on a 12 x 12 grid */
+const ink={k:'#2b1523',w:'#fffaf5',r:'#e8344e',o:'#f58d2a',p:'#f7a8bb',y:'#ffd98a',m:'#8b4468'};
+const icons=[
+  ['#days','Her day','#ffd98a',['............','....kkkk....','...kkkkkk...','..kkkkkkkk..','..kkyyyykk..','..kkykykkk..','..kkyyyykk..','...kkyykk...','....oooo....','...oooooo...','...oooooo...','............']],
+  ['#notes','Notes','#f7a8bb',['............','.wwwwwwwwww.','.wwwwwwwwww.','.wkkkkkkkkw.','.wwwwwwwwww.','.wkkkkkkwww.','.wwwwwwwwww.','.wwwwwwwwww.','...www......','...ww.......','...w........','............']],
+  ['#made','Photos','#8b4468',['............','....wwww....','.wwwwwwwwww.','.wwwwkkwwrw.','.wwwkppkwww.','.wwkppppkww.','.wwkppppkww.','.wwwkppkwww.','.wwwwkkwwww.','.wwwwwwwwww.','............','............']],
+  ['#price','Price','#f58d2a',['............','..rr....rr..','.rrrr..rrrr.','.rwrrrrrrrr.','.rwrrrrrrrr.','.rrrrrrrrrr.','..rrrrrrrr..','...rrrrrr...','....rrrr....','.....rr.....','............','............']],
+  ['#ask','FAQ','#2b1523',['............','...wwwwww...','..ww....ww..','..ww....ww..','........ww..','......www...','.....ww.....','.....ww.....','............','.....ww.....','.....ww.....','............']]];
+$('#dock').innerHTML=icons.map(([h,t,bg,g])=>`<a href="${h}"><svg viewBox="-1 -1 14 14" aria-hidden="true"><path fill="${bg}" d="M0-1h12v1h1v12h-1v1H0v-1h-1V0h1z"/>${g.map((r,y)=>[...r].map((c,x)=>c=='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${ink[c]}"/>`).join('')).join('')}</svg>${t}</a>`).join('');
+
+/* ---------- sky ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const paint=()=>{
+  const c=$('#sky'),b=c.getBoundingClientRect(),W=c.width=Math.ceil(b.width/4),H=c.height=Math.ceil(b.height/4),g=c.getContext('2d'),im=g.createImageData(W,H);
+  const ramp=['#f58fae','#f7a0b8','#f9b2bd','#fcc6bd','#ffdcc0','#ffe9cb'].map(hex);
+  const far=hex('#f0909f'),mid=hex('#df7390'),near=hex('#c95a82'),light=[hex('#f8a8a8'),hex('#ec8a9d'),hex('#d96d90')],sunC=hex('#fff3d6'),cl=hex('#ffe4e2');
+  const wide=W>H, sx=W*(wide?.73:.78), sy=H*(wide?.40:.60), sr=Math.min(W,H)*(wide?.27:.24);
+  const ridge=[x=>H*.66+Math.sin(x/47+1)*H*.045+Math.sin(x/19)*H*.012,
+               x=>H*.75+Math.sin(x/61+3.6)*H*.055+Math.sin(x/13+1)*1.4-Math.max(0,3.4-Math.abs((x*7%53)/3-7))*1.1,
+               x=>H*.85+Math.sin(x/83+.4)*H*.04+Math.sin(x/23)*1.5];
+  const clouds=[[.10,.13,30],[.46,.09,22],[.91,.17,34],[.60,.50,26],[.28,.56,20]].map(([x,y,r])=>[x*W,y*H,r]);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const d=bayer[(y%4)*4+x%4], v=Math.min(1,y/(H*.72))*(ramp.length-1), i=Math.floor(v);
+    let p=ramp[Math.min(ramp.length-1,i+(v-i>d?1:0))];
+    const q=Math.hypot(x-sx,y-sy); 
+    if(q<sr&&1-(y-sy)/sr*.9>d*.95)p=sunC; else if(q<sr*1.35&&(1.35-q/sr)*1.1>d)p=ramp[5];
+    for(const [cx,cy,r] of clouds){const dx=Math.abs(x-cx),dy=y-cy,h=Math.round((1-dx/r)*4+Math.sin(x*.9)*.6+(dx<r*.4?2.5:0)); if(dx<r&&dy<=0&&-dy<h)p=cl; else if(dx<r*.8&&dy>0&&dy<3&&d<.5)p=cl}
+    [far,mid,near].forEach((col,k)=>{const t=y-Math.round(ridge[k](x)); if(t>=0)p=t<10&&(1-t/10)*.9>d?light[k]:col});
+    im.data.set([p[0],p[1],p[2],255],(y*W+x)*4);
+  }
+  g.putImageData(im,0,0);
+};
+
+/* ---------- sprites: [first frame, count, frames a second, loop start] ---------- */
+const A={idle:[0,6,4],walk:[6,6,8],left:[12,6,8],run:[18,6,12],jump:[24,5,10],jump1:[25,1,1],fall:[29,1,1],drag:[30,3,4],sit:[33,4,1.5],sleep:[37,6,1.2,3],wave:[43,4,6],happy:[47,4,6],blush:[51,4,5],annoyed:[55,4,4],laugh:[59,4,7],heart:[63,6,5],dance:[69,8,8],think:[77,4,3],laptop:[85,1,1],coffee:[86,1,1],book:[87,1,1],music:[88,1,1],cheer:[89,1,1],cat:[90,1,1]};
+const show=(el,name,sec)=>{const [f,n,fps,ls=0]=A[name];let k=Math.floor(sec*fps);if(k>=n)k=ls+(k-ls)%(n-ls);const i=f+(calm?Math.min(n-1,name=='sleep'?5:name=='wave'?1:0):k);if(el.fr!==i){el.fr=i;el.style.backgroundPosition=`${i%13/12*100}% ${Math.floor(i/13)/6*100}%`}};
+const stills=[...document.querySelectorAll('.sp[data-a]')], seen=new Set();
+const eye=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)));
+$('#all').innerHTML='<i class="sp"></i>'.repeat(91);
+[...$('#all').children].forEach((e,i)=>e.style.backgroundPosition=`${i%13/12*100}% ${Math.floor(i/13)/6*100}%`);
+stills.forEach(e=>{show(e,e.dataset.a,0);eye.observe(e)});
+
+/* ---------- her ---------- */
+const pet=$('#pet'),bub=$('#say'),G=1900;
+const p={x:0,y:0,vx:0,vy:0,st:'fall',a:'fall',t0:0,flip:0,until:0,ledge:null,aim:null,tx:0,hurt:0};
+let S=128,ledges=[],now=0,quiet=0,bubT=0,chat=rnd(16,26),pokes=[],hold=null;
+const lines={hello:['Oh hi! I definitely wasn’t waiting for you. (I was.)'],
+  any:['Did you drink water today?','Stop working. Look at me.','You’re doing great. Just so you know.','I’m bored. Entertain me.','Remember to stretch your back!','What are we doing this weekend?','Fun fact: I’m always on your side.','Snack break? I vote snack break.'],
+  poke:['Hehe, hi!','That tickles!','You called?','Boop!'],mad:['Okay, okay, stop poking me','Do that again and see what happens.','Hmph.'],ow:['Ow! Rude.']};
+const vw=()=>document.documentElement.clientWidth;
+const measure=()=>{
+  S=pet.offsetWidth;
+  ledges=[...document.querySelectorAll('[data-ledge]')].map(e=>{const r=e.getBoundingClientRect(),m=S*.32,c=e.dataset.ledge=='win'&&vw()<=860?$('.open .btn').getBoundingClientRect().right+4:0;/* on phones, keep clear of the button above the window */
+    return{e,y:r.top+scrollY,a:Math.max(m,r.left+m,c+m),b:Math.min(vw()-m,r.right-m)}});
+  if(p.ledge){p.ledge=ledges.find(l=>l.e===p.ledge.e)||ledges.find(l=>l.e.id=='dock');p.y=p.ledge.y;p.x=Math.min(p.ledge.b,Math.max(p.ledge.a,p.x));p.tx=Math.min(p.ledge.b,Math.max(p.ledge.a,p.tx))}
+  if(p.aim)p.aim=ledges.find(l=>l.e===p.aim.e)||null;
+};
+const anim=(a,flip=0)=>{if(p.a!==a||p.flip!==flip){p.a=a;p.flip=flip;p.t0=now}};
+const say=(t,live)=>{bub.textContent=t;bub.classList.add('on');bubT=now+Math.min(7,2.6+t.length*.055);if(live)$('#heard').textContent=t};
+const rest=(a,s)=>{p.st='rest';p.until=now+s;anim(a)};
+const inView=l=>l.y>scrollY+S*.9&&l.y<scrollY+innerHeight+2;
+const go=(x,fast)=>{p.tx=Math.min(p.ledge.b,Math.max(p.ledge.a,x));p.st='go';p.fast=fast};
+const leap=(l,x)=>{
+  x=Math.min(l.b,Math.max(l.a,x));
+  if(calm){p.ledge=l;p.x=x;p.y=l.y;rest('idle',3);return}
+  const up=Math.max(0,p.y-l.y)+56,t=Math.sqrt(2*up/G)+Math.sqrt(2*(l.y-(p.y-up))/G);
+  p.vy=-Math.sqrt(2*up*G);p.vx=(x-p.x)/t;p.aim=l;p.ledge=null;p.st='air';p.hurt=0;p.t0=now;p.air=t;p.a='jump';p.flip=p.vx<0?1:0;
+};
+const dropIn=()=>{
+  const ls=ledges.filter(inView);if(!ls.length)return;
+  const l=ls[ls.length-1];p.x=rnd(l.a+(l.b-l.a)*.2,l.a+(l.b-l.a)*.8);bub.classList.remove('on');
+  if(calm){p.ledge=l;p.y=l.y;rest('idle',3);return}
+  p.y=scrollY-8;p.vx=0;p.vy=120;p.aim=l;p.ledge=null;p.st='air';p.hurt=0;anim('fall');
+};
+const land=l=>{
+  p.ledge=l;p.y=l.y;p.vx=p.vy=0;p.aim=null;
+  if(p.hurt){p.hurt=0;rest('annoyed',3.2);say(pick(lines.ow))}
+  else if(!p.met){p.met=1;rest('wave',3);say(lines.hello[0])}
+  else if(l.e.tagName=='FOOTER')rest('sleep',30);
+  else rest('idle',1.2);
+};
+const next=()=>{
+  if(calm){rest('idle',9);return}
+  const r=Math.random(),l=p.ledge,o=ledges.filter(k=>k!==l&&inView(k));
+  if(now<quiet)return rest('idle',2);
+  if(l.e.tagName=='FOOTER')return rest('sleep',40);
+  if(o.length&&r<.16){const k=pick(o);return leap(k,rnd(k.a,k.b))}
+  if(r<.62)return go(rnd(l.a,l.b),r>.55);
+  if(r<.76)return rest('sit',rnd(5,9));
+  if(r<.94)return rest(pick(['dance','heart','laptop','coffee','book','music','think','cat']),rnd(4,7));
+  rest('sleep',rnd(8,13));
+};
+const step=dt=>{
+  if(p.st=='go'){
+    const d=p.tx-p.x,v=(p.fast?300:58)*dt;
+    if(Math.abs(d)<=v){p.x=p.tx;rest(now<quiet?'happy':'idle',now<quiet?1.4:rnd(1.5,4))}
+    else{p.x+=Math.sign(d)*v;p.fast?anim('run',d<0?1:0):anim(d<0?'left':'walk')}
+  }else if(p.st=='air'){
+    const y=p.y;p.vy=Math.min(2600,p.vy+G*dt);p.y+=p.vy*dt;p.x+=p.vx*dt;
+    const m=S*.32;if(p.x<m||p.x>vw()-m){p.x=Math.min(vw()-m,Math.max(m,p.x));p.vx*=-.45}
+    if(p.vy>0){const l=(p.aim?[p.aim]:ledges).filter(l=>y<=l.y+1&&p.y>=l.y&&(p.aim||(p.x>l.a-S*.3&&p.x<l.b+S*.3))).sort((a,b)=>a.y-b.y)[0];if(l)return land(l)}
+    if(p.y>Math.max(scrollY+innerHeight+S*1.4,p.aim?p.aim.y+S:0))dropIn();
+  }else if(p.st=='rest'&&now>p.until)next();
+};
+const draw=()=>{
+  const s=p.a=='jump'&&p.st=='air'?Math.min(.49,(now-p.t0)/p.air*.5):now-p.t0;
+  show(pet,p.a,s);
+  pet.style.transform=`translate(${Math.round(p.x-S/2)}px,${Math.round(p.y-S+S*6/128)}px)${p.flip?' scaleX(-1)':''}`;
+  if(bub.classList.contains('on')){
+    if(now>bubT)bub.classList.remove('on');
+    const w=bub.offsetWidth,h=bub.offsetHeight,head=S*(p.a=='sleep'||p.a=='cat'?.52:p.a=='sit'?.7:.82),x=Math.min(vw()-w-12,Math.max(12,p.x-w/2));
+    bub.style.transform=`translate(${Math.round(x)}px,${Math.round(p.y-head-h-6)}px)`;
+    bub.style.setProperty('--tail',Math.min(w-22,Math.max(22,p.x-x))+'px');
+  }
+};
+let last=performance.now();
+const frame=t=>{
+  let dt=Math.min(.5,(t-last)/1000);last=t;
+  for(;dt>0;dt-=1/60){const d=Math.min(dt,1/60);now+=d;if(p.st!='held')step(d)}
+  if(now>chat){chat=now+rnd(22,36);if(p.st=='rest'&&p.a!='sleep'&&!calm&&now>bubT)say(pick(lines.any))}
+  draw();
+  for(const e of seen)show(e,e.dataset.a,now);
+  requestAnimationFrame(frame);
+};
+
+/* pick up, throw, poke */
+const poke=()=>{
+  pokes=pokes.filter(t=>now-t<5);pokes.push(now);
+  if(p.st=='air')return;
+  if(pokes.length>=4){rest('annoyed',3);say(pick(lines.mad),1)}
+  else{rest(pick(['happy','blush','laugh','heart','wave']),2.6);say(pick(lines.poke),1)}
+};
+pet.addEventListener('pointerdown',e=>{if(e.button)return;hold={id:e.pointerId,sx:e.clientX,sy:e.clientY,dx:p.x-e.pageX,dy:p.y-e.pageY,m:[],on:0};pet.setPointerCapture(e.pointerId)});
+pet.addEventListener('pointermove',e=>{
+  if(!hold||hold.id!==e.pointerId)return;
+  if(!hold.on&&Math.hypot(e.clientX-hold.sx,e.clientY-hold.sy)>5){hold.on=1;p.st='held';p.ledge=p.aim=null;pet.classList.add('held');bub.classList.remove('on');anim('drag')}
+  if(hold.on){p.x=Math.min(vw()-S*.3,Math.max(S*.3,e.pageX+hold.dx));p.y=e.pageY+hold.dy;hold.m.push([e.timeStamp,p.x,p.y]);hold.m=hold.m.filter(m=>e.timeStamp-m[0]<90)}
+});
+const drop=e=>{
+  if(!hold||hold.id!==e.pointerId)return;const h=hold;hold=null;pet.classList.remove('held');
+  if(!h.on)return;
+  pet.skip=1;setTimeout(()=>pet.skip=0,0);
+  const a=h.m[0],b=h.m[h.m.length-1],s=a&&b&&b[0]>a[0]&&e.timeStamp-b[0]<60?1000/(b[0]-a[0]):0,cap=v=>Math.min(1500,Math.max(-1500,v));
+  if(calm){p.st='air';dropIn();return}
+  p.vx=s?cap((b[1]-a[1])*s):0;p.vy=s?cap((b[2]-a[2])*s):0;p.st='air';p.hurt=Math.hypot(p.vx,p.vy)>500;anim('fall');
+};
+pet.addEventListener('pointerup',drop);pet.addEventListener('pointercancel',drop);
+pet.addEventListener('click',()=>{if(!pet.skip)poke()});
+
+/* come over when someone types */
+const line=$('#line');
+const come=()=>{
+  quiet=now+9;if(!p.ledge||p.st=='air'||p.st=='held')return;
+  const r=line.getBoundingClientRect(),x=r.left+Math.min(r.width-20,16+line.value.length*8.5);
+  const l=ledges.find(k=>k.e.classList.contains('win'))||ledges.find(k=>k.e.id=='dock');
+  if(p.ledge!==l)leap(l,x);else if(Math.abs(p.x-x)>90&&!calm)go(x,1);
+};
+line.addEventListener('input',come);
+$('#talk').addEventListener('submit',e=>{e.preventDefault();const t=line.value.trim()||line.placeholder;come();if(p.st=='rest'||p.st=='go')rest('heart',3);say(t,1);line.value=''});
+
+/* follow the reader down the page */
+let sT;addEventListener('scroll',()=>{clearTimeout(sT);sT=setTimeout(()=>{if(p.st=='held')return;const y=p.y;if(y<scrollY+S*.5||y-S*.6>scrollY+innerHeight)dropIn()},420)},{passive:true});
+
+paint();measure();
+let pw=innerWidth,ph=0;
+const ro=new ResizeObserver(()=>{measure();const h=$('.desk').offsetHeight;if(innerWidth!==pw||h!==ph){pw=innerWidth;ph=h;paint()}});ro.observe(document.body);
+document.fonts?.ready.then(measure);
+{const n=vw()<=860,d=ledges.find(l=>n?l.e.dataset.ledge=='win':l.e.id=='dock');p.x=d.a+(d.b-d.a)*(n?.6:.3);
+ if(calm){p.met=1;p.ledge=d;p.y=d.y;rest('wave',9)}else{p.y=scrollY-20;p.vy=100;p.aim=d;p.st='air'}
+ if(scrollY>innerHeight*.6)dropIn()}
+draw();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
